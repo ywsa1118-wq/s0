@@ -210,10 +210,8 @@ addBlock('s블록_수판단', '%1 이(가) %2 인가?', { color: '#000000', oute
     switch(type) {
         case 'odd':
             return value % 2 !== 0;
-        
         case 'even':
             return value % 2 === 0;
-        
         case 'composite':
             if (value < 4) return false;
             const num = Math.floor(Math.abs(value));
@@ -221,7 +219,6 @@ addBlock('s블록_수판단', '%1 이(가) %2 인가?', { color: '#000000', oute
                 if (num % i === 0) return true;
             }
             return false;
-        
         case 'prime':
             if (value < 2) return false;
             if (value === 2) return true;
@@ -231,13 +228,10 @@ addBlock('s블록_수판단', '%1 이(가) %2 인가?', { color: '#000000', oute
                 if (n % i === 0) return false;
             }
             return true;
-        
         case 'unit':
             return value === 1;
-        
         case 'decimal':
             return value % 1 !== 0;
-        
         default:
             return false;
     }
@@ -248,7 +242,6 @@ addBlock('s블록_약수개수', '%1 의 약수 개수', { color: '#000000', out
     const num = Math.abs(Math.floor(Number(script.getValue('VALUE', script))));
     if (num === 0) return 0;
     if (num === 1) return 1;
-    
     let count = 0;
     for (let i = 1; i <= num; i++) {
         if (num % i === 0) count++;
@@ -260,7 +253,6 @@ addBlock('s블록_두점거리', '%1 과 %2 의 거리', { color: '#000000', out
 { params: [{ type: 'Block', accept: 'string' }, { type: 'Block', accept: 'string' }], def: [{ type: 'number', params: ['3'] }, { type: 'number', params: ['7'] }], map: { NUM1: 0, NUM2: 1 } }, 's블록', (sprite, script) => {
     const num1 = Number(script.getValue('NUM1', script));
     const num2 = Number(script.getValue('NUM2', script));
-    
     return Math.abs(num2 - num1);
 }, 'basic_string_field');
 
@@ -291,9 +283,7 @@ addBlock('s블록_진법변환', '%1 을(를) %2 에서 %3 로 반환한 값', {
     let intermediate = value;
     
     switch(from) {
-        case 'original':
-            intermediate = value;
-            break;
+        case 'original': intermediate = value; break;
         case 'binary':
             intermediate = parseInt(String(value), 2);
             if (isNaN(intermediate)) intermediate = 0;
@@ -310,14 +300,12 @@ addBlock('s블록_진법변환', '%1 을(를) %2 에서 %3 로 반환한 값', {
     }
     
     switch(to) {
-        case 'original':
-            return intermediate;
+        case 'original': return intermediate;
         case 'binary':
             const num = Number(intermediate);
             if (isNaN(num)) return '0';
             return num.toString(2);
-        case 'decimal':
-            return Number(intermediate);
+        case 'decimal': return Number(intermediate);
         case 'unicode':
         case 'ascii':
             const text = String(intermediate);
@@ -342,30 +330,67 @@ addBlock('s블록_요일계산', '%1 년 %2 월 %3 일의 요일', { color: '#00
     const year = Number(script.getValue('YEAR', script));
     const month = Number(script.getValue('MONTH', script));
     const day = Number(script.getValue('DAY', script));
-    
     const date = new Date(year, month - 1, day);
     const weekdays = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-    
     return weekdays[date.getDay()];
 }, 'basic_string_field');
 
 addBlock('s블록_간지계산', '%1 년의 간지', { color: '#000000', outerline: '#000000', fontColor: '#ffffff' }, 
 { params: [{ type: 'Block', accept: 'string' }], def: [{ type: 'number', params: ['2024'] }], map: { YEAR: 0 } }, 's블록', (sprite, script) => {
     const year = Number(script.getValue('YEAR', script));
-    
     const heavenlyStems = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
     const earthlyBranches = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
-    
     const baseYear = 2015;
     const diff = year - baseYear;
-    
     const stemIndex = (1 + diff) % 10;
     const branchIndex = (7 + diff) % 12;
-    
     const finalStemIndex = stemIndex >= 0 ? stemIndex : (stemIndex + 10);
     const finalBranchIndex = branchIndex >= 0 ? branchIndex : (branchIndex + 12);
-    
     return heavenlyStems[finalStemIndex] + earthlyBranches[finalBranchIndex];
+}, 'basic_string_field');
+
+addBlock('s블록_삼항조건식', '%1 %2 %3 ? %4 : %5', { color: '#000000', outerline: '#000000', fontColor: '#ffffff' }, 
+{ params: [
+    { type: 'Block', accept: 'string' },
+    { type: 'Dropdown', options: [
+        ['=', '=='],
+        ['≠', '!='],
+        ['>', '>'],
+        ['<', '<'],
+        ['≥', '>='],
+        ['≤', '<=']
+    ], value: '==', fontSize: 11 },
+    { type: 'Block', accept: 'string' },
+    { type: 'Block', accept: 'string' },
+    { type: 'Block', accept: 'string' }
+], def: [
+    { type: 'number', params: ['0'] },
+    '==',
+    { type: 'number', params: ['0'] },
+    { type: 'text', params: ['참'] },
+    { type: 'text', params: ['거짓'] }
+], map: { LEFT: 0, OP: 1, RIGHT: 2, TRUE_VAL: 3, FALSE_VAL: 4 } }, 's블록', (sprite, script) => {
+    const left = script.getValue('LEFT', script);
+    const op = script.getField('OP', script);
+    const right = script.getValue('RIGHT', script);
+    const trueVal = script.getValue('TRUE_VAL', script);
+    const falseVal = script.getValue('FALSE_VAL', script);
+    
+    const leftNum = Number(left);
+    const rightNum = Number(right);
+    const useNum = !isNaN(leftNum) && !isNaN(rightNum);
+    
+    let result = false;
+    switch(op) {
+        case '==': result = useNum ? leftNum === rightNum : left === right; break;
+        case '!=': result = useNum ? leftNum !== rightNum : left !== right; break;
+        case '>':  result = useNum ? leftNum > rightNum : left > right; break;
+        case '<':  result = useNum ? leftNum < rightNum : left < right; break;
+        case '>=': result = useNum ? leftNum >= rightNum : left >= right; break;
+        case '<=': result = useNum ? leftNum <= rightNum : left <= right; break;
+    }
+    
+    return result ? trueVal : falseVal;
 }, 'basic_string_field');
 
 addBlock('s블록_붕어빵', '%1 붕어빵 %2', { color: '#0a0e83ff', outerline: '#10306aff', fontColor: '#ffffff' }, { params: [{ type: 'Dropdown', options: [['팥', '팥'], ['슈크림', '슈크림']], value: '팥', fontSize: 11 }, { type: 'Indicator', img: HW_ICON, size: 11 }], def: ['팥', null], map: { TYPE: 0 } }, 's블록', (sprite, script) => script.callReturn());
@@ -456,22 +481,13 @@ addBlock('s블록_iframe하기', '%1 으로 iframe하기 %2', { color: '#5DADE2'
 { params: [{ type: 'Block', accept: 'string' }, { type: 'Indicator', img: HW_ICON, size: 11 }], def: [{ type: 'text', params: ['https://playentry.org'] }, null], map: { URL: 0 } }, 's블록', (sprite, script) => {
     let url = script.getValue('URL', script);
     if (!url.startsWith('http')) url = 'https://' + url;
-    
     const existingIframe = document.getElementById('s블록_iframe');
     if (existingIframe) existingIframe.remove();
-    
     const iframe = document.createElement('iframe');
     iframe.id = 's블록_iframe';
     iframe.src = url;
-    iframe.style.position = 'fixed';
-    iframe.style.top = '0';
-    iframe.style.left = '0';
-    iframe.style.width = '100%';
-    iframe.style.height = '100%';
-    iframe.style.border = 'none';
-    iframe.style.zIndex = '9999';
+    iframe.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:none;z-index:9999;';
     document.body.appendChild(iframe);
-    
     return script.callReturn();
 });
 
@@ -484,45 +500,29 @@ addBlock('s블록_iframe해제하기', 'iframe 해제하기 %1', { color: '#5DAD
 
 addBlock('s블록_iframe상태인가', '현재 iframe 상태인가?', { color: '#5DADE2', outerline: '#3498DB', fontColor: '#ffffff' }, 
 { params: [], def: [], map: {} }, 's블록', (sprite, script) => {
-    const iframe = document.getElementById('s블록_iframe');
-    return iframe !== null;
+    return document.getElementById('s블록_iframe') !== null;
 }, 'basic_boolean_field');
 
 addBlock('s블록_브라우저이름', '현재 접속한 브라우저 이름', { color: '#1E8449', outerline: '#145A32', fontColor: '#ffffff' }, 
 { params: [], def: [], map: {} }, 's블록', (sprite, script) => {
-    const userAgent = navigator.userAgent;
-    
-    if (userAgent.indexOf('Edg') > -1) {
-        return 'Microsoft Edge';
-    } else if (userAgent.indexOf('Chrome') > -1 && userAgent.indexOf('Edg') === -1) {
-        return 'Google Chrome';
-    } else if (userAgent.indexOf('Safari') > -1 && userAgent.indexOf('Chrome') === -1) {
-        return 'Safari';
-    } else if (userAgent.indexOf('Firefox') > -1) {
-        return 'Mozilla Firefox';
-    } else if (userAgent.indexOf('MSIE') > -1 || userAgent.indexOf('Trident') > -1) {
-        return 'Internet Explorer';
-    } else if (userAgent.indexOf('Opera') > -1 || userAgent.indexOf('OPR') > -1) {
-        return 'Opera';
-    } else {
-        return 'Unknown Browser';
-    }
+    const ua = navigator.userAgent;
+    if (ua.indexOf('Edg') > -1) return 'Microsoft Edge';
+    else if (ua.indexOf('Chrome') > -1) return 'Google Chrome';
+    else if (ua.indexOf('Safari') > -1) return 'Safari';
+    else if (ua.indexOf('Firefox') > -1) return 'Mozilla Firefox';
+    else if (ua.indexOf('MSIE') > -1 || ua.indexOf('Trident') > -1) return 'Internet Explorer';
+    else if (ua.indexOf('Opera') > -1 || ua.indexOf('OPR') > -1) return 'Opera';
+    else return 'Unknown Browser';
 }, 'basic_string_field');
 
 addBlock('s블록_현재장면이름', '현재 장면 이름', { color: '#1E8449', outerline: '#145A32', fontColor: '#ffffff' }, 
 { params: [], def: [], map: {} }, 's블록', (sprite, script) => {
-    if (Entry.scene && Entry.scene.selectedScene) {
-        return Entry.scene.selectedScene.name || '';
-    }
-    return '';
+    return Entry.scene?.selectedScene?.name || '';
 }, 'basic_string_field');
 
 addBlock('s블록_장면개수', '현재 사용된 장면의 수', { color: '#1E8449', outerline: '#145A32', fontColor: '#ffffff' }, 
 { params: [], def: [], map: {} }, 's블록', (sprite, script) => {
-    if (Entry.scene && Entry.scene.scenes_) {
-        return Entry.scene.scenes_.length;
-    }
-    return 0;
+    return Entry.scene?.scenes_?.length || 0;
 }, 'basic_string_field');
 
 addBlock('s블록_현재링크', '현재 링크', { color: '#1E8449', outerline: '#145A32', fontColor: '#ffffff' }, 
@@ -532,13 +532,9 @@ addBlock('s블록_현재링크', '현재 링크', { color: '#1E8449', outerline:
 
 addBlock('s블록_배열항목수', '%1 배열의 항목수', { color: '#000000', outerline: '#000000', fontColor: '#ffffff' }, 
 { params: [{ type: 'Block', accept: 'string' }], def: [{ type: 'text', params: ['[1,2,3]'] }], map: { ARRAY: 0 } }, 's블록', (sprite, script) => {
-    const arrayStr = script.getValue('ARRAY', script);
     try {
-        const array = JSON.parse(arrayStr);
-        if (Array.isArray(array)) {
-            return array.length;
-        }
-        return 0;
+        const array = JSON.parse(script.getValue('ARRAY', script));
+        return Array.isArray(array) ? array.length : 0;
     } catch(e) {
         return 0;
     }
@@ -551,34 +547,20 @@ addBlock('s블록_엔트리검색확장', '%1 에서 %2 검색하기 %3', { colo
     { type: 'Indicator', img: HW_ICON, size: 11 }
 ], def: ['staff', { type: 'text', params: ['검색어'] }, null], map: { TYPE: 0, QUERY: 1 } }, 's블록', (sprite, script) => {
     const type = script.getField('TYPE', script);
-    const query = script.getValue('QUERY', script);
-    const encodedQuery = encodeURIComponent(query);
-    
-    if (type === 'staff') {
-        window.open(`https://playentry.org/project/list/staffpick?term=all&sort=score&query=${encodedQuery}`, '_blank');
-    } else if (type === 'popular') {
-        window.open(`https://playentry.org/project/list/popular?term=all&sort=score&query=${encodedQuery}`, '_blank');
-    }
-    
+    const query = encodeURIComponent(script.getValue('QUERY', script));
+    if (type === 'staff') window.open(`https://playentry.org/project/list/staffpick?term=all&sort=score&query=${query}`, '_blank');
+    else window.open(`https://playentry.org/project/list/popular?term=all&sort=score&query=${query}`, '_blank');
     return script.callReturn();
 });
 
 addBlock('s블록_번째장면시작', '%1 번째 장면 시작하기 %2', { color: '#1E8449', outerline: '#145A32', fontColor: '#ffffff' }, 
 { params: [{ type: 'Block', accept: 'string' }, { type: 'Indicator', img: HW_ICON, size: 11 }], def: [{ type: 'number', params: ['1'] }, null], map: { INDEX: 0 } }, 's블록', (sprite, script) => {
     const index = Number(script.getValue('INDEX', script));
-    
-    if (Entry.scene && Entry.scene.scenes_) {
-        const scenes = Entry.scene.scenes_;
-        const targetIndex = index - 1;
-        
-        if (targetIndex >= 0 && targetIndex < scenes.length) {
-            const targetScene = scenes[targetIndex];
-            Entry.scene.selectScene(targetScene);
-        } else {
-            console.warn(`장면 ${index}번은 존재하지 않습니다. 현재 장면 수: ${scenes.length}`);
-        }
+    if (Entry.scene?.scenes_) {
+        const target = Entry.scene.scenes_[index - 1];
+        if (target) Entry.scene.selectScene(target);
+        else console.warn(`장면 ${index}번은 존재하지 않습니다.`);
     }
-    
     return script.callReturn();
 }, 'basic_without_next');
 
@@ -591,31 +573,19 @@ addBlock('s블록_변수조작', '%1 이름의 변수 %2 %3 %4', { color: '#E91E
 ], def: [
     { type: 'text', params: ['변수'] }, 
     { type: 'number', params: ['10'] },
-    'add',
-    null
+    'add', null
 ], map: { NAME: 0, VALUE: 1, TYPE: 2 } }, 's블록', (sprite, script) => {
     const name = script.getValue('NAME', script);
     const value = script.getValue('VALUE', script);
     const type = script.getField('TYPE', script);
-    
     const variable = Entry.variableContainer.variables_.find(v => v.getName() === name);
-    
     if (variable) {
-        if (type === 'add') {
-            const currentValue = Number(variable.getValue()) || 0;
-            const addValue = Number(value) || 0;
-            variable.setValue(currentValue + addValue);
-        } else if (type === 'set') {
-            variable.setValue(value);
-        }
-        
-        if (Entry.playground?.variableView) {
-            Entry.playground.variableView.updateView();
-        }
+        if (type === 'add') variable.setValue((Number(variable.getValue()) || 0) + (Number(value) || 0));
+        else variable.setValue(value);
+        if (Entry.playground?.variableView) Entry.playground.variableView.updateView();
     } else {
         console.warn(`변수 "${name}"을(를) 찾을 수 없습니다.`);
     }
-    
     return script.callReturn();
 });
 
@@ -623,31 +593,16 @@ addBlock('s블록_변수존재확인', '만일 %1 이름의 %2 가 존재하는�
 { params: [
     { type: 'Block', accept: 'string' },
     { type: 'Dropdown', options: [['변수', 'variable'], ['리스트', 'list']], value: 'variable', fontSize: 11 }
-], def: [
-    { type: 'text', params: ['이름'] },
-    'variable'
-], map: { NAME: 0, TYPE: 1 } }, 's블록', (sprite, script) => {
+], def: [{ type: 'text', params: ['이름'] }, 'variable'], map: { NAME: 0, TYPE: 1 } }, 's블록', (sprite, script) => {
     const name = script.getValue('NAME', script);
     const type = script.getField('TYPE', script);
-    
-    if (type === 'variable') {
-        const variable = Entry.variableContainer.variables_.find(v => v.getName() === name);
-        return variable !== undefined;
-    } else if (type === 'list') {
-        const list = Entry.variableContainer.lists_.find(l => l.getName() === name);
-        return list !== undefined;
-    }
-    return false;
+    if (type === 'variable') return Entry.variableContainer.variables_.some(v => v.getName() === name);
+    else return Entry.variableContainer.lists_.some(l => l.getName() === name);
 }, 'basic_boolean_field');
 
 addBlock('s블록_오브젝트존재확인', '현재 작품에 %1 이름의 오브젝트가 존재하는가?', { color: '#E91E63', outerline: '#C2185B', fontColor: '#ffffff' }, 
-{ params: [
-    { type: 'Block', accept: 'string' }
-], def: [
-    { type: 'text', params: ['오브젝트이름'] }
-], map: { NAME: 0 } }, 's블록', (sprite, script) => {
-    const name = script.getValue('NAME', script);
-    return Entry.container.objects_.some(obj => obj.name === name);
+{ params: [{ type: 'Block', accept: 'string' }], def: [{ type: 'text', params: ['오브젝트이름'] }], map: { NAME: 0 } }, 's블록', (sprite, script) => {
+    return Entry.container.objects_.some(obj => obj.name === script.getValue('NAME', script));
 }, 'basic_boolean_field');
 
 addBlock('s블록_변수개수', '현재 %1 개수', { color: '#E91E63', outerline: '#C2185B', fontColor: '#ffffff' }, 
@@ -655,13 +610,8 @@ addBlock('s블록_변수개수', '현재 %1 개수', { color: '#E91E63', outerli
     { type: 'Dropdown', options: [['변수', 'variable'], ['리스트', 'list']], value: 'variable', fontSize: 11 }
 ], def: ['variable'], map: { TYPE: 0 } }, 's블록', (sprite, script) => {
     const type = script.getField('TYPE', script);
-    
-    if (type === 'variable') {
-        return Entry.variableContainer.variables_.length;
-    } else if (type === 'list') {
-        return Entry.variableContainer.lists_.length;
-    }
-    return 0;
+    if (type === 'variable') return Entry.variableContainer.variables_.length;
+    else return Entry.variableContainer.lists_.length;
 }, 'basic_string_field');
 
 addBlock('s블록_리스트항목조작', '%1 이름의 리스트 %2 번째 항목을 %3 %4 %5', { color: '#E91E63', outerline: '#C2185B', fontColor: '#ffffff' }, 
@@ -675,29 +625,18 @@ addBlock('s블록_리스트항목조작', '%1 이름의 리스트 %2 번째 항�
     { type: 'text', params: ['리스트'] },
     { type: 'number', params: ['1'] },
     { type: 'number', params: ['10'] },
-    'set',
-    null
+    'set', null
 ], map: { NAME: 0, INDEX: 1, VALUE: 2, TYPE: 3 } }, 's블록', (sprite, script) => {
     const name = script.getValue('NAME', script);
     const index = Number(script.getValue('INDEX', script));
     const value = script.getValue('VALUE', script);
     const type = script.getField('TYPE', script);
-    
     const list = Entry.variableContainer.lists_.find(l => l.getName() === name);
-    
     if (list) {
-        const array = list.array_;
         const targetIndex = index - 1;
-        
-        if (targetIndex >= 0 && targetIndex < array.length) {
-            if (type === 'add') {
-                const currentValue = Number(array[targetIndex].data) || 0;
-                const addValue = Number(value) || 0;
-                array[targetIndex].data = currentValue + addValue;
-            } else if (type === 'set') {
-                array[targetIndex].data = value;
-            }
-            
+        if (targetIndex >= 0 && targetIndex < list.array_.length) {
+            if (type === 'add') list.array_[targetIndex].data = (Number(list.array_[targetIndex].data) || 0) + (Number(value) || 0);
+            else list.array_[targetIndex].data = value;
             list.updateView();
         } else {
             console.warn(`리스트 "${name}"의 ${index}번째 항목이 존재하지 않습니다.`);
@@ -705,7 +644,6 @@ addBlock('s블록_리스트항목조작', '%1 이름의 리스트 %2 번째 항�
     } else {
         console.warn(`리스트 "${name}"을(를) 찾을 수 없습니다.`);
     }
-    
     return script.callReturn();
 });
 
@@ -718,38 +656,24 @@ addBlock('s블록_리스트크기조작', '%1 이름의 리스트 항목수를 %
 ], def: [
     { type: 'text', params: ['리스트'] },
     { type: 'number', params: ['10'] },
-    'set',
-    null
+    'set', null
 ], map: { NAME: 0, VALUE: 1, TYPE: 2 } }, 's블록', (sprite, script) => {
     const name = script.getValue('NAME', script);
     const value = Number(script.getValue('VALUE', script));
     const type = script.getField('TYPE', script);
-    
     const list = Entry.variableContainer.lists_.find(l => l.getName() === name);
-    
     if (list) {
         const currentLength = list.array_.length;
-        let targetLength = 0;
-        
-        if (type === 'set') {
-            targetLength = Math.max(0, value);
-        } else if (type === 'add') {
-            targetLength = Math.max(0, currentLength + value);
-        }
-        
+        const targetLength = Math.max(0, type === 'set' ? value : currentLength + value);
         if (targetLength > currentLength) {
-            for (let i = currentLength; i < targetLength; i++) {
-                list.array_.push({ data: '' });
-            }
-        } else if (targetLength < currentLength) {
+            for (let i = currentLength; i < targetLength; i++) list.array_.push({ data: '' });
+        } else {
             list.array_.splice(targetLength);
         }
-        
         list.updateView();
     } else {
         console.warn(`리스트 "${name}"을(를) 찾을 수 없습니다.`);
     }
-    
     return script.callReturn();
 });
 
@@ -759,59 +683,19 @@ addBlock('s블록_모두삭제', '모든 %1 삭제하기 %2', { color: '#E91E63'
     { type: 'Indicator', img: HW_ICON, size: 11 }
 ], def: ['variable', null], map: { TYPE: 0 } }, 's블록', (sprite, script) => {
     const type = script.getField('TYPE', script);
-    
-    if (type === 'variable') {
-        const variables = [...Entry.variableContainer.variables_];
-        variables.forEach(variable => {
-            Entry.variableContainer.removeVariable(variable);
-        });
-    } else if (type === 'list') {
-        const lists = [...Entry.variableContainer.lists_];
-        lists.forEach(list => {
-            Entry.variableContainer.removeList(list);
-        });
-    } else if (type === 'message') {
-        const messages = [...Entry.variableContainer.messages_];
-        messages.forEach(message => {
-            Entry.variableContainer.removeMessage(message);
-        });
-    }
-    
-    if (Entry.playground?.variableView) {
-        Entry.playground.variableView.updateView();
-    }
-    
+    if (type === 'variable') [...Entry.variableContainer.variables_].forEach(v => Entry.variableContainer.removeVariable(v));
+    else if (type === 'list') [...Entry.variableContainer.lists_].forEach(l => Entry.variableContainer.removeList(l));
+    else if (type === 'message') [...Entry.variableContainer.messages_].forEach(m => Entry.variableContainer.removeMessage(m));
+    if (Entry.playground?.variableView) Entry.playground.variableView.updateView();
     return script.callReturn();
 });
 
 addBlock('s블록_쀍', '쀍쀍쀍쀍쀍쀍쀍쀍쀍쀍 %1', { color: '#4A148C', outerline: '#311B92', fontColor: '#ffffff' }, 
 { params: [{ type: 'Indicator', img: HW_ICON, size: 11 }], def: [null], map: {} }, 's블록', (sprite, script) => {
-    if (!script.isStarted) {
-        script.isStarted = true;
-        script.step = 0;
-    }
-    
-    const messages = [
-        '쀍쀍쀍쀍쀍쀍쀍쀍쀍쀍',
-        '쀍쀍쀍쀍쀍쀍쀍쀍쀍',
-        '쀍쀍쀍쀍쀍쀍쀍쀍',
-        '쀍쀍쀍쀍쀍쀍쀍',
-        '쀍쀍쀍쀍쀍쀍',
-        '쀍쀍쀍쀍쀍',
-        '쀍쀍쀍쀍',
-        '쀍쀍쀍',
-        '쀍쀍',
-        '쀍'
-    ];
-    
-    if (script.step < messages.length) {
-        alert(messages[script.step]);
-        script.step++;
-        return script;
-    }
-    
-    delete script.isStarted;
-    delete script.step;
+    if (!script.isStarted) { script.isStarted = true; script.step = 0; }
+    const messages = ['쀍쀍쀍쀍쀍쀍쀍쀍쀍쀍','쀍쀍쀍쀍쀍쀍쀍쀍쀍','쀍쀍쀍쀍쀍쀍쀍쀍','쀍쀍쀍쀍쀍쀍쀍','쀍쀍쀍쀍쀍쀍','쀍쀍쀍쀍쀍','쀍쀍쀍쀍','쀍쀍쀍','쀍쀍','쀍'];
+    if (script.step < messages.length) { alert(messages[script.step]); script.step++; return script; }
+    delete script.isStarted; delete script.step;
     return script.callReturn();
 });
 
@@ -822,44 +706,138 @@ addBlock('s블록_큰블록큰작품', '큰블록 큰작품 %1', { color: '#4A14
 
 addBlock('s블록_계속가까이오기', '계속 가까이 오기 %1', { color: '#4A148C', outerline: '#311B92', fontColor: '#ffffff' }, 
 { params: [{ type: 'Indicator', img: HW_ICON, size: 11 }], def: [null], map: {} }, 's블록', (sprite, script) => {
-    // 크기를 20만큼 바꾸기
-    const currentSize = sprite.getSize();
-    sprite.setSize(currentSize + 20);
-    
-    // 방향을 20도만큼 회전하기
-    const currentRotation = sprite.getRotation();
-    sprite.setRotation(currentRotation + 20);
-    
-    // 0.01초 기다리기
-    if (!script.isWaiting) {
-        script.isWaiting = true;
-        script.timeFlag = Date.now();
-    }
-    
-    const currentTime = Date.now();
-    if (currentTime - script.timeFlag < 10) { // 10ms = 0.01초
-        return script;
-    }
-    
+    sprite.setSize(sprite.getSize() + 20);
+    sprite.setRotation(sprite.getRotation() + 20);
+    if (!script.isWaiting) { script.isWaiting = true; script.timeFlag = Date.now(); }
+    if (Date.now() - script.timeFlag < 10) return script;
     script.isWaiting = false;
-    
-    // 계속 반복
     return script;
 });
 
 addBlock('s블록_장면추가', '장면 %1 개 추가하기 %2', { color: '#1E8449', outerline: '#145A32', fontColor: '#ffffff' }, 
 { params: [{ type: 'Block', accept: 'string' }, { type: 'Indicator', img: HW_ICON, size: 11 }], def: [{ type: 'number', params: ['1'] }, null], map: { COUNT: 0 } }, 's블록', (sprite, script) => {
     const count = Number(script.getValue('COUNT', script));
-    
     if (Entry.scene && count > 0) {
         for (let i = 0; i < count; i++) {
             const newScene = Entry.scene.addScene();
             newScene.name = `새 장면 ${Entry.scene.scenes_.length}`;
         }
-        
-        if (Entry.playground) {
-            Entry.playground.reloadPlayground();
+        if (Entry.playground) Entry.playground.reloadPlayground();
+    }
+    return script.callReturn();
+});
+
+addBlock('s블록_이펙트재생', '%1 이펙트 재생하기 %2', { color: '#4A148C', outerline: '#311B92', fontColor: '#ffffff' }, 
+{ params: [
+    { type: 'Dropdown', options: [
+        ['띠용띠용', 'bounce'], 
+        ['레전드', 'legend'],
+        ['매트릭스', 'matrix'],
+        ['색상반전', 'colorshift']
+    ], value: 'bounce', fontSize: 11 },
+    { type: 'Indicator', img: HW_ICON, size: 11 }
+], def: ['bounce', null], map: { TYPE: 0 } }, 's블록', (sprite, script) => {
+    const type = script.getField('TYPE', script);
+    const canvas = document.querySelector('canvas');
+    if (!canvas) return script.callReturn();
+    
+    switch(type) {
+        case 'bounce':
+            if (!window.s블록_띠용띠용_interval) {
+                canvas.style.transition = "0.1s";
+                let y = 0;
+                let direction = 1;
+                window.s블록_띠용띠용_interval = setInterval(() => {
+                    y += 10 * direction;
+                    if (y > 50 || y < 0) direction *= -1;
+                    canvas.style.transform = `translateY(${-y}px) scaleY(${1 + y/200})`;
+                }, 30);
+            }
+            break;
+            
+        case 'legend':
+            if (!window.s블록_레전드_running) {
+                window.s블록_레전드_running = true;
+                let speedX = 5, speedY = 5;
+                let posX = 0, posY = 0;
+                canvas.style.position = 'fixed';
+                canvas.style.zIndex = '9999';
+                canvas.style.pointerEvents = 'none';
+                canvas.style.boxShadow = '0 0 50px rgba(0,255,0,0.5)';
+                function bounce() {
+                    if (!window.s블록_레전드_running) return;
+                    posX += speedX;
+                    posY += speedY;
+                    if (posX + canvas.width > window.innerWidth || posX < 0) speedX *= -1;
+                    if (posY + canvas.height > window.innerHeight || posY < 0) speedY *= -1;
+                    canvas.style.transform = `translate(${posX}px, ${posY}px) rotateX(${posX}deg) rotateY(${posY}deg)`;
+                    requestAnimationFrame(bounce);
+                }
+                bounce();
+            }
+            break;
+            
+        case 'matrix':
+            if (!window.s블록_매트릭스_interval) {
+                let invert = 0;
+                window.s블록_매트릭스_interval = setInterval(() => {
+                    invert = invert === 100 ? 0 : 100;
+                    canvas.style.filter = `invert(${invert}%)`;
+                }, 500);
+            }
+            break;
+            
+        case 'colorshift':
+            canvas.style.filter = "hue-rotate(90deg) contrast(150%)";
+            break;
+    }
+    
+    return script.callReturn();
+});
+
+addBlock('s블록_이펙트중지', '%1 이펙트 중지하기 %2', { color: '#4A148C', outerline: '#311B92', fontColor: '#ffffff' }, 
+{ params: [
+    { type: 'Dropdown', options: [
+        ['띠용띠용', 'bounce'], 
+        ['레전드', 'legend'],
+        ['매트릭스', 'matrix'],
+        ['색상반전', 'colorshift'],
+        ['모든 이펙트', 'all']
+    ], value: 'all', fontSize: 11 },
+    { type: 'Indicator', img: HW_ICON, size: 11 }
+], def: ['all', null], map: { TYPE: 0 } }, 's블록', (sprite, script) => {
+    const type = script.getField('TYPE', script);
+    const canvas = document.querySelector('canvas');
+    if (!canvas) return script.callReturn();
+    
+    if (type === 'bounce' || type === 'all') {
+        if (window.s블록_띠용띠용_interval) {
+            clearInterval(window.s블록_띠용띠용_interval);
+            window.s블록_띠용띠용_interval = null;
+            canvas.style.transform = '';
+            canvas.style.transition = '';
         }
+    }
+    
+    if (type === 'legend' || type === 'all') {
+        window.s블록_레전드_running = false;
+        canvas.style.position = '';
+        canvas.style.zIndex = '';
+        canvas.style.pointerEvents = '';
+        canvas.style.boxShadow = '';
+        canvas.style.transform = '';
+    }
+    
+    if (type === 'matrix' || type === 'all') {
+        if (window.s블록_매트릭스_interval) {
+            clearInterval(window.s블록_매트릭스_interval);
+            window.s블록_매트릭스_interval = null;
+            canvas.style.filter = '';
+        }
+    }
+    
+    if (type === 'colorshift' || type === 'all') {
+        canvas.style.filter = '';
     }
     
     return script.callReturn();
@@ -912,6 +890,7 @@ Entry.staticBlocks.push({
         's블록_진법변환',
         's블록_요일계산',
         's블록_간지계산',
+        's블록_삼항조건식',
         's블록_배열항목수',
         's블록_브라우저이름',
         's블록_현재장면이름',
@@ -928,7 +907,9 @@ Entry.staticBlocks.push({
         's블록_모두삭제',
         's블록_쀍',
         's블록_큰블록큰작품',
-        's블록_계속가까이오기'
+        's블록_계속가까이오기',
+        's블록_이펙트재생',
+        's블록_이펙트중지'
     ]
 });
 
@@ -943,6 +924,8 @@ console.log('%c┃      %c제작자: ꧁ywsa꧂%c             ┃', 'color: #1E8
 console.log('%c┃                                   ┃', 'color: #1E8449; font-weight: bold;');
 console.log('%c┃   %cs블록 로딩이 완료되었습니다!%c   ┃', 'color: #1E8449; font-weight: bold;', 'color: #00FF00; font-size: 14px; font-weight: bold;', 'color: #1E8449; font-weight: bold;');
 console.log('%c┃                                   ┃', 'color: #1E8449; font-weight: bold;');
-console.log('%c┃          %c버전: v1.0.0%c            ┃', 'color: #1E8449; font-weight: bold;', 'color: #3498DB; font-size: 13px; font-weight: bold;', 'color: #1E8449; font-weight: bold;');
+console.log('%c┃          %c버전: v1.0.2%c            ┃', 'color: #1E8449; font-weight: bold;', 'color: #3498DB; font-size: 13px; font-weight: bold;', 'color: #1E8449; font-weight: bold;');
 console.log('%c┃                                   ┃', 'color: #1E8449; font-weight: bold;');
 console.log('%c┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛', 'color: #1E8449; font-weight: bold;');
+
+
